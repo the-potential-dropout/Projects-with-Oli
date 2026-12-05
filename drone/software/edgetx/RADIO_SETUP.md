@@ -3,7 +3,7 @@
 The Pocket's internal ExpressLRS module talks directly to the receiver built into the flight controller. Nothing has to be wired.
 
 ## 1. One-time radio preparation
-1. Charge the radio over USB-C and update it to the latest EdgeTX and ELRS versions using the RadioMaster/ExpressLRS instructions.
+1. Insert **two 18650 Li-ion cells** (sold separately, BOM item 11), matching the + marks in the battery bay. Then charge the radio over USB-C and update it to the latest EdgeTX and ELRS versions using the RadioMaster/ExpressLRS instructions.
 2. Pick a **binding phrase**, for example a random word pair that only you use. Enter it in the ExpressLRS Configurator when you flash or update the TX module. You'll use the same phrase on the receiver (section 3).
 
 ## 2. Create the model "DUCT92"

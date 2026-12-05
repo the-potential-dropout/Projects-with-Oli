@@ -40,6 +40,7 @@ COST_SUPPORT = [
     ('BT2.0 300 mAh 1S battery (8-pack)', 1, 29.99, 'betafpv.com regular price ($23.99 on sale)'),
     ('BetaFPV 6-port 1S BT2.0 charger', 1, 19.99, 'betafpv.com regular price ($11.99 on sale)'),
     ('RadioMaster Pocket ELRS transmitter', 1, 69.99, 'retailers $55-$96'),
+    ('18650 Li-ion cells for the radio (2-pack, not included with Pocket)', 1, 12.99, 'tinywhoop.com; $11.99-16.99 elsewhere'),
 ]
 
 
@@ -85,7 +86,7 @@ def main():
     for n, q, u, s in COST_SUPPORT:
         sup += q * u
         print('| %s | %d | %.2f | %.2f | %s |' % (n, q, u, q * u, s))
-    print('| **Complete kit incl. radio, 8 batteries, charger** | | | **%.2f** | |' % (drone + sup))
+    print('| **Complete kit incl. radio + 18650 cells, 8 batteries, charger** | | | **%.2f** | |' % (drone + sup))
 
 
 if __name__ == '__main__':

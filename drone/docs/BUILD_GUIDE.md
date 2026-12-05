@@ -13,6 +13,7 @@ Drawings referenced below are in [`drawings/Duct92_drawings.pdf`](../drawings/Du
 ## 1. Order the parts
 Order everything in [BOM.csv](BOM.csv). Check two things:
 * **Board revision:** the BetaFPV F4 1S 12A AIO has come in versions with JST1.25 motor plugs and versions with solder pads. The plug version means no soldering, so buy it if the listing shows it.
+* **Radio cells:** the RadioMaster Pocket ships **without** its two 18650 cells. Order item 11 too.
 * **Props:** get the **1.5 mm shaft** version of the Gemfan 1635-3. The 1102 motors have 1.5 mm shafts.
 
 ## 2. Print (D92-001, D92-002)

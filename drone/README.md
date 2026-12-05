@@ -12,7 +12,7 @@ A palm-sized quadcopter you can fly safely inside your room with a handheld radi
 | Flight time | about 3 min per 300 mAh 1S pack |
 | Control | RadioMaster Pocket → ExpressLRS 2.4 GHz → Betaflight |
 | Parts | 2 printed parts, 6 bought items, 16 M1.4 screws, no glue |
-| Cost | about $102 for the drone, about $222 with radio, charger and 8 batteries |
+| Cost | about $102 for the drone, about $235 with radio (+ its 18650 cells), charger and 8 batteries |
 
 ## What's in this folder
 

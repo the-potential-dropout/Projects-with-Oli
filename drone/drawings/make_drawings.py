@@ -327,7 +327,7 @@ def sheet_assembly(pdf, n, tot, bom):
         '  outdoor / acro flying to save 3.6 g.',
         'All fasteners are M1.4 self-tapping/machine',
         '  screws; no nuts, no glue, no standoffs.',
-        'Printed parts: 2.  Purchased parts: 6 types.',
+        'Printed parts: 2.  Purchased parts: 6 types + support gear.',
         'Electrical: D92-003, harness: D92-004.',
         'Print: see D92-001 / D92-002.',
     ])
@@ -576,6 +576,7 @@ BOM = [
     (8, 1, 'Battery 1S 300 mAh BT2.0', 'BetaFPV BT2.0 300mAh 30C (8-pack)', 'LiHV'),
     (9, 1, 'Charger 1S BT2.0, 6-port', 'BetaFPV 6-port 1S charger', 'USB-C powered'),
     (10, 1, 'Radio transmitter ELRS 2.4 GHz', 'RadioMaster Pocket (ELRS)', 'EdgeTX'),
+    (11, 2, 'Li-ion cell 18650 3200 mAh (radio)', 'RadioMaster 18650 (2 pcs)', 'not incl. w/ Pocket'),
 ]
 
 

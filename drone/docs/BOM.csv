@@ -9,3 +9,4 @@ item,qty,description,part_number_or_file,source_url,unit_usd,total_usd,notes
 8,8,"Battery 1S 300 mAh 30C LiHV, BT2.0",BetaFPV BT2.0 300mAh 1S 30C (8 pcs),https://betafpv.com/products/bt2-0-300mah-1s-30c-battery-8pcs,3.75,29.99,67.3x11.8x6.1 mm; 8.28 g
 9,1,Charger 1S BT2.0/PH2.0 6-port,BetaFPV 6 Ports 1S Battery Charger & Adapter,https://betafpv.com/products/bt2-0-ph2-0-1s-lipo-charger-adapter,19.99,19.99,USB-C powered; often on sale
 10,1,"Radio transmitter, ExpressLRS 2.4 GHz, EdgeTX",RadioMaster Pocket (ELRS),https://www.racedayquads.com/products/radiomaster-pocket-edgetx-rc-transmitter-choose-version,69.99,69.99,$55-96 depending on retailer
+11,2,"Li-ion cell 18650, 3.7 V 3200 mAh (radio power; NOT included with the Pocket)",RadioMaster 18650 3200mAh 3.7V (2 pcs),https://www.tinywhoop.com/products/18650-3200mah-3-7v-battery-2pcs,6.495,12.99,"sold as 2-pack $11.99-16.99; recharged inside the radio via USB-C"

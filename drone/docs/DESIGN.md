@@ -88,12 +88,50 @@ These are calculated by [`software/tools/budget.py`](../software/tools/budget.py
 | | USD |
 |---|---|
 | Drone: board, motors, props, screws, filament | **$102** |
-| Plus 8 batteries, charger, radio | **$222** total |
+| Plus 8 batteries, charger, radio and the radio's 18650 cells | **$235** total |
 
 Prices are list prices from 2026-12-05, and sales often bring the total down by $20 or more. Lower-cost options:
 * BetaFPV LiteRadio instead of the Pocket.
 * Leave out the guard.
 * Buy 4 batteries instead of 8.
+
+### 6.1 Batteries: everything is rechargeable
+Nothing in this build is disposable.
+
+| Battery | Chemistry | Charged by | Notes |
+|---|---|---|---|
+| Drone: BT2.0 300 mAh 1S (item 8) | LiPo/LiHV, 4.35 V full | BetaFPV 6-port charger (item 9) | About 3 min per flight. Roughly 100–300 cycles. |
+| Radio: 2 × 18650 3200 mAh (item 11) | Li-ion, 3.7 V | the Pocket's own USB-C port | **Not included with the Pocket; must be ordered.** Many hours of flying per charge. |
+
+**Scenarios**
+
+| Scenario | What you buy | Kit total | Flying per session |
+|---|---|---|---|
+| A. Reference (this BOM) | 8 drone packs, charger, Pocket and 18650 cells | **$235** | about 25 min back-to-back |
+| B. Fewer packs | 4 drone packs, otherwise the same | about $220 | about 12 min, then a 30–45 min recharge |
+| C. Radio already owned | Any ELRS 2.4 GHz radio with its own cells. Skip items 10 and 11. | about $152 | same as A |
+
+### 6.2 What the 18650 cells change in the design and the plan
+* **Drone design: no change.** The cells live only in the radio. Frame, wiring, mass, thrust and flight time are unaffected, so no CAD or drawing changes are needed.
+* **Purchasing:**
+  * Add item 11 to the order (+$12–17).
+  * Lithium cells and LiPo packs often ship ground-only. GetFPV, for example, no longer air-ships LiPos. Order early and allow extra delivery time.
+* **Setup, an added step before radio setup** (see [RADIO_SETUP.md](../software/edgetx/RADIO_SETUP.md) §1):
+  1. Insert both cells, matching the + marks in the battery bay.
+  2. Charge them in the radio over USB-C until the charge LED shows full.
+  3. Then update the firmware.
+* **Safety:**
+  * Use matched, branded cells. Both cells must be the same model and charge level.
+  * Keep cells with damaged wraps out of the radio.
+  * Store the radio and drone packs away from heat.
+* **If you ever change the *drone* battery (e.g. a larger pack):**
+  1. Measure the new pack.
+  2. Update `BAT_L`, `BAT_W` and `BAT_H` in `cad/build_drone.py`.
+  3. Re-run the three Fusion scripts, so the battery channel, interference check, STLs and renders all regenerate.
+  4. Then run `make_drawings.py`.
+  5. Update the pack mass and capacity in `software/tools/budget.py`.
+  6. Reprint the frame.
+  7. Recheck the power budget: hover current must stay well under the pack's C-rating, and the center of gravity must stay at the frame center.
 
 ## 7. Safety
 
