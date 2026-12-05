@@ -1,6 +1,7 @@
 import './style.css';
 import { loadCore } from './core.js';
 import { loadHexapodMeshes } from './robots/hexapod.meshes.js';
+import { loadDroneMeshes } from './robots/drone.js';
 import { Game } from './game.js';
 import { ROBOTS } from './robots/index.js';
 import { ATTACHMENTS, attachmentsForSlot } from './attachments.js';
@@ -62,13 +63,24 @@ function resolveBotLoadout(bot) {
 async function boot() {
   try {
     // Rust core is required; the CAD meshes fall back to simple shapes if they fail
-    await Promise.all([loadCore(), loadHexapodMeshes()]);
+    await Promise.all([loadCore(), loadHexapodMeshes(), loadDroneMeshes()]);
   } catch (e) {
     $('#loading p').textContent = `Could not start the simulator core (${e.message}). Try a newer browser.`;
     return;
   }
   const game = new Game();
   const settings = loadSettings();
+
+  // Robot-specific garage options: the drone has no attachments and flies a hoop course
+  const robotUi = () => {
+    const flying = ROBOTS.find((r) => r.id === settings.robot)?.flying;
+    const you = $('#you-config');
+    you.style.opacity = flying ? 0.4 : 1;
+    you.inert = !!flying;
+    $('#drone-note').classList.toggle('hidden', !flying);
+    $('#mode-seg [data-mode="free"]').textContent = flying ? 'Free flight (hoops)' : 'Free drive';
+    $('#mode-seg [data-mode="battle"]').textContent = flying ? 'Course vs hexapod bot' : 'Battle vs bot';
+  };
 
   // Robot cards
   const cards = $('#robot-cards');
@@ -80,6 +92,9 @@ async function boot() {
     b.addEventListener('click', () => {
       settings.robot = r.id;
       cards.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c === b));
+      robotUi();
+      saveSettings(settings);
+      game.showGarage(settings);
     });
     cards.append(b);
   }
@@ -184,6 +199,7 @@ async function boot() {
     if (document.hidden && game.state === 'playing') game.pause(true);
   });
 
+  robotUi();
   game.showGarage(settings);
   game.start();
   $('#loading').classList.add('hidden');
