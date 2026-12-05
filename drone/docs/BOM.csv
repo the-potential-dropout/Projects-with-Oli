@@ -1,0 +1,11 @@
+item,qty,description,part_number_or_file,source_url,unit_usd,total_usd,notes
+1,1,Frame (3D printed),D92-001 / cad/export/Frame.stl,-,0.45,0.45,PETG ~18 g; no supports
+2,1,Prop guard (3D printed; optional),D92-002 / cad/export/Prop_Guard.stl,-,0.05,0.05,PETG ~4 g; press fit
+3,1,"Flight controller AIO: F4 FC + 4-in-1 12 A ESC + SPI ELRS 2.4 GHz RX",BetaFPV F4 1S 12A AIO Brushless FC (ELRS 2.4G),https://betafpv.com/products/f4-1s-12a-flight-controller-v2-0,44.99,44.99,26x26 mm mounting; check motor plug vs solder-pad revision
+4,4,Brushless motor 1102 21000KV (1S),BetaFPV 1102 Brushless Motors (2026) 4-pack,https://betafpv.com/products/1102-brushless-motors-2026,9.9975,39.99,"3x M1.4 EQS Ø6.6; 1.5 mm shaft; JST1.25 3-pin; 2.85 g; screws included"
+5,4,"Propeller 40 mm 3-blade, 1.5 mm shaft (2 CW + 2 CCW)",Gemfan 1635-3 (1.5 mm hub),https://www.getfpv.com/gemfan-1635-3-40mm-3-blade-whoop-propeller-1mm-shaft-set-of-8.html,5.49,10.98,buy 2 sets of 8 (spares); select the 1.5 mm hub variant
+6,12,Screw M1.4 x 3 (motor to frame),included with item 4,-,0,0,-
+7,4,Screw M1.4 x 5 pan head self-tapping (FC to frame),generic M1.4 PA/KA self-tapping,-,6.00,6.00,assortment; FC kit screws also fine
+8,8,"Battery 1S 300 mAh 30C LiHV, BT2.0",BetaFPV BT2.0 300mAh 1S 30C (8 pcs),https://betafpv.com/products/bt2-0-300mah-1s-30c-battery-8pcs,3.75,29.99,67.3x11.8x6.1 mm; 8.28 g
+9,1,Charger 1S BT2.0/PH2.0 6-port,BetaFPV 6 Ports 1S Battery Charger & Adapter,https://betafpv.com/products/bt2-0-ph2-0-1s-lipo-charger-adapter,19.99,19.99,USB-C powered; often on sale
+10,1,"Radio transmitter, ExpressLRS 2.4 GHz, EdgeTX",RadioMaster Pocket (ELRS),https://www.racedayquads.com/products/radiomaster-pocket-edgetx-rc-transmitter-choose-version,69.99,69.99,$55-96 depending on retailer

@@ -1,0 +1,70 @@
+# =====================================================================
+#  Duct92 indoor micro drone - Betaflight CLI configuration
+#  Board : BetaFPV F4 1S 12A AIO (ELRS 2.4G)    Firmware: Betaflight 4.5.x
+#  Motors: BetaFPV 1102 21000KV (12 poles)     Props: Gemfan 1635-3 40 mm
+#
+#  HOW TO APPLY (props OFF, USB only, no battery needed):
+#   1. Betaflight Configurator > CLI > type:  diff all   > Save to file (backup).
+#   2. Paste this whole file into the CLI, press Enter, then type:  save
+#   3. Check Ports, Receiver, Modes and Motors tabs as described in
+#      docs/BUILD_GUIDE.md section 6 before the first flight.
+#
+#  Variable names are for Betaflight 4.5. On 4.4 'angle_limit' is called
+#  'level_limit'; the CLI reports "Invalid name" for anything that differs -
+#  fix that line and re-paste it. Mode IDs used below:
+#    0 = ARM, 1 = ANGLE, 2 = HORIZON, 13 = BEEPER, 35 = FLIP OVER AFTER CRASH
+#  (confirm in the Modes tab after saving).
+# =====================================================================
+
+set name = DUCT92
+
+# --- motors / ESC (Bluejay on the AIO's 4-in-1 ESC) -------------------
+set motor_pwm_protocol = DSHOT300
+set dshot_bidir = ON
+set motor_poles = 12
+# props-out rotation (front props spin outward) - matches drawing D92-000
+set yaw_motors_reversed = ON
+# limit max output: protects the 300 mAh pack and keeps it gentle indoors
+set motor_output_limit = 85
+# smooth low-throttle behaviour for whoops (needs bidirectional DShot)
+set dyn_idle_min_rpm = 35
+
+# --- battery (1S LiHV, 4.35 V full) ------------------------------------
+set vbat_max_cell_voltage = 440
+set vbat_warning_cell_voltage = 330
+set vbat_min_cell_voltage = 310
+set vbat_detect_cell_voltage = 300
+
+# --- failsafe: indoor drone drops (it is light and ducted) ------------
+set failsafe_procedure = DROP
+set failsafe_delay = 5
+
+# --- self-levelling defaults for a first-time pilot --------------------
+set angle_limit = 40
+
+# --- rates (ACTUAL): center 70 deg/s, max 400 deg/s roll/pitch, 300 yaw
+set rates_type = ACTUAL
+set roll_rc_rate = 7
+set pitch_rc_rate = 7
+set yaw_rc_rate = 7
+set roll_srate = 40
+set pitch_srate = 40
+set yaw_srate = 30
+set roll_expo = 30
+set pitch_expo = 30
+set yaw_expo = 20
+
+# --- modes (AUX1 = CH5 ... AUX4 = CH8) ---------------------------------
+# ARM            : AUX1 (CH5, switch SA) high
+aux 0 0 0 1700 2100 0 0
+# ANGLE          : AUX2 (CH6, switch SB) low   -> beginner self-level
+aux 1 1 1 900 1300 0 0
+# HORIZON        : AUX2 (CH6, switch SB) middle
+aux 2 2 1 1300 1700 0 0
+#                  AUX2 high = ACRO (no mode active)
+# TURTLE (flip over after crash): AUX3 (CH7, switch SC) high
+aux 3 35 2 1700 2100 0 0
+# BEEPER (find the drone)       : AUX4 (CH8, switch SD) high
+aux 4 13 3 1700 2100 0 0
+
+save
