@@ -26,7 +26,7 @@
       <div class="panel menu-panel">
         <header>
           <h1>Robot Sim</h1>
-          <p class="sub">Digital twin of our hexapod. Build it, drive it, battle it.</p>
+          <p class="sub">Digital twins of our hexapod and Duct92 drone. Build them, drive them, fly them, battle them.</p>
         </header>
 
         <section>
@@ -62,7 +62,7 @@
         </section>
 
         <section class="grid2">
-          <div>
+          <div id="you-config">
             <h2>Your attachments</h2>
             <label>Top mount <select id="you-top"></select></label>
             <p class="hint" id="you-top-desc"></p>
@@ -82,6 +82,8 @@
             <label>Front bracket <select id="bot-front"></select></label>
           </div>
         </section>
+
+        <p class="hint hidden" id="drone-note">Duct92 is a fixed design with no attachments. <kbd>V</kbd> arm · <kbd>M</kbd> or <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> ANGLE / HORIZON / ACRO · <kbd>B</kbd> turtle · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> tilt · <kbd>Q</kbd><kbd>E</kbd> yaw · <kbd>R</kbd><kbd>F</kbd> or <kbd>↑</kbd><kbd>↓</kbd> climb / descend. With <em>RC radio</em> controls the sticks work like the real RadioMaster in Mode 2.</p>
 
         <button id="start" class="big">Start</button>
 

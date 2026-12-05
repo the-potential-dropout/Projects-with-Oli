@@ -10,7 +10,7 @@ export const GROUND_CELL = 0.03; // height-field spacing for rough ground (m)
 
 // [centerX, centerZ, sizeX, height, sizeZ, kind]
 // Low walls (18 cm) block a hexapod's view and shots; potatoes arc over them.
-const LAYOUT = [
+export const OBSTACLES = [
   [0, 0, 0.5, 0.5, 0.5, 'pillar'],
   [1.25, 1.2, 0.4, 0.4, 0.4, 'crate'],
   [-1.25, 1.2, 0.4, 0.4, 0.4, 'crate'],
@@ -144,7 +144,7 @@ export function buildArena(scene, world, { shadows, ground = 'flat', seed = 7 })
   const crateMat = new THREE.MeshStandardMaterial({ map: crateTexture(), roughness: 0.8 });
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5b6470, roughness: 0.7, metalness: 0.2 });
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 0.7 });
-  for (const [x, z, sx, sy, sz, kind] of LAYOUT) {
+  for (const [x, z, sx, sy, sz, kind] of OBSTACLES) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), kind === 'crate' ? crateMat : kind === 'pillar' ? pillarMat : wallMat);
     m.position.set(x, sy / 2, z);
     m.castShadow = m.receiveShadow = shadows;

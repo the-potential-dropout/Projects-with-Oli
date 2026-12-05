@@ -10,6 +10,13 @@ import { Input } from './input.js';
 import { BotBrain } from './bot.js';
 import { TwinPanel } from './twin.js';
 import { GAITS } from './robots/hexapod.control.js';
+import { HoopCourse } from './course.js';
+
+// touch radio-switch labels per robot (the same three buttons drive different switches)
+const SWITCH_LABELS = {
+  hexapod: { mode: 'MODE', gait: 'GAIT', terrain: 'TERR' },
+  drone: { mode: 'MODE', gait: 'TURTLE', terrain: 'ARM' },
+};
 
 const PLAYER_COLOR = 0xff7a1a;
 const BOT_COLOR = 0x3aa0ff;
@@ -105,6 +112,8 @@ export class Game {
     this.terrain?.free();
     this.world?.free();
     this.effects.clear();
+    this.course?.dispose();
+    this.course = null;
     this.robots = [];
     this.dummies = [];
     this.bots = [];
@@ -149,11 +158,16 @@ export class Game {
     // AUTO mode: your robot runs the same behaviour tree as the bot
     this.autoBrain = new BotBrain(this.player, 'hard');
     this.input.layout = settings.layout ?? 'game';
+    const flying = this.player.type === 'drone';
+    if (flying) this.course = new HoopCourse(this.scene, this.terrain);
+    const labels = SWITCH_LABELS[this.player.type] ?? SWITCH_LABELS.hexapod;
+    document.querySelectorAll('#touch [data-switch]').forEach((b) => (b.textContent = labels[b.dataset.switch]));
     if (settings.mode === 'battle') {
-      const bot = this.#makeRobot(settings.robot, { name: 'Bot', color: BOT_COLOR, loadout: settings.bot, team: 'bot', isBot: true });
+      const botRobot = robotById(settings.robot).botRobot ?? settings.robot;
+      const bot = this.#makeRobot(botRobot, { name: 'Bot', color: BOT_COLOR, loadout: settings.bot, team: 'bot', isBot: true });
       bot.spawn(0, SPAWN_Z, Math.PI);
       this.bots.push(new BotBrain(bot, settings.botLevel));
-    } else {
+    } else if (!flying) {
       for (const [x, z] of [[-0.8, 0.6], [0.8, 0.6], [0, 2.6], [-2.5, -0.8], [2.5, -0.8]]) {
         const d = new TargetDummy(this.scene, this.world, x, z, this.terrain.height(x, z));
         d.face_toward(0, -SPAWN_Z);
@@ -166,7 +180,10 @@ export class Game {
     document.getElementById('hp-bot').classList.toggle('hidden', settings.mode !== 'battle');
     document.body.classList.toggle('touch', isTouch);
     document.getElementById('touch').classList.toggle('hidden', !isTouch);
-    this.banner(settings.mode === 'battle' ? 'FIGHT!' : 'FREE DRIVE', settings.mode === 'battle' ? '' : 'Knock over the targets', 1.4);
+    if (flying) {
+      const arm = isTouch ? 'ARM' : this.input.lastDevice === 'gamepad' ? 'Back' : 'V';
+      this.banner(settings.mode === 'battle' ? 'FLY THE COURSE!' : 'FREE FLIGHT', `Arm with ${arm}, then fly through the green hoop${settings.mode === 'battle' ? ' (the hexapod is hunting you)' : ''}`, 2.4);
+    } else this.banner(settings.mode === 'battle' ? 'FIGHT!' : 'FREE DRIVE', settings.mode === 'battle' ? '' : 'Knock over the targets', 1.4);
     this.camBlend = 0;
   }
 
@@ -264,9 +281,10 @@ export class Game {
     this.bannerT = time;
   }
 
-  endBanner(won) {
+  endBanner(won, why) {
     const b = this.hud.banner;
-    b.innerHTML = `<span style="color:${won ? 'var(--ok)' : 'var(--bad)'}">${won ? 'VICTORY' : 'DEFEATED'}</span><small>${won ? 'Bot destroyed' : 'Your hexapod is down'}</small><button id="again">Rematch</button><button id="garage">Garage</button>`;
+    const what = this.player?.type === 'drone' ? 'drone' : 'hexapod';
+    b.innerHTML = `<span style="color:${won ? 'var(--ok)' : 'var(--bad)'}">${won ? 'VICTORY' : 'DEFEATED'}</span><small>${why ?? (won ? 'Bot destroyed' : `Your ${what} is down`)}</small><button id="again">Rematch</button><button id="garage">Garage</button>`;
     b.classList.add('show');
     this.bannerT = Infinity;
     b.querySelector('#again').addEventListener('click', () => this.startMatch(this.settings));
@@ -281,12 +299,14 @@ export class Game {
     if (bot) this.hud.bot.style.width = `${(bot.hp / bot.maxHp) * 100}%`;
 
     let html = '';
+    const rows = [...(p.hudRows?.() ?? []), ...(this.course ? [this.course.status()] : [])];
+    for (const h of rows) html += `<div class="row"><span class="lbl">${h.label}</span><span class="mini"><i style="width:${Math.round(h.bar * 100)}%;background:${h.barColor}"></i></span><span class="note">${h.note}</span></div>`;
     for (const a of Object.values(p.attachments)) {
       if (!a?.hud) continue;
       const h = a.hud();
       html += `<div class="row"><span class="lbl">${h.label}</span><span class="mini"><i style="width:${Math.round(h.bar * 100)}%;background:${h.barColor}"></i></span><span class="note">${h.note}</span></div>`;
     }
-    if (!html) html = '<div class="row"><span class="note">No attachments. Open the Garage to add some.</span></div>';
+    if (!html && !p.hudRows) html = '<div class="row"><span class="note">No attachments. Open the Garage to add some.</span></div>';
     if (this.hud.status.innerHTML !== html) this.hud.status.innerHTML = html;
 
     if (this.bannerT !== Infinity) {
@@ -308,6 +328,10 @@ export class Game {
     const p = this.player;
     const c = p.ctl;
     const el = this.hud.telemetry;
+    if (el && p.telemetryHtml) {
+      el.innerHTML = p.telemetryHtml();
+      return;
+    }
     if (!c || !el) return;
     const deg = (v) => `${((v * 180) / Math.PI).toFixed(1)}°`;
     const b = c.battery;
@@ -335,7 +359,7 @@ export class Game {
     c.clearRect(0, 0, W, W);
     const sensor = p.sensor;
     const hasSensor = !!p.attachments.front;
-    const range = sensor?.maxDist ?? 4;
+    const range = this.course ? 3.5 : sensor?.maxDist ?? 4;
     const scale = (R - 6) / range;
     // Radar is "heading up": rotate world so the robot faces up
     const toScreen = (wx, wz) => {
@@ -351,7 +375,27 @@ export class Game {
     c.beginPath();
     c.arc(R, R, R / 2, 0, Math.PI * 2);
     c.stroke();
-    if (!hasSensor) {
+    if (this.course) {
+      // drone: show the hoops (next one green) instead of sensor contacts
+      const next = this.course.target();
+      for (const h of this.course.hoops) {
+        const [x, y] = toScreen(h.center.x, h.center.z);
+        if (Math.hypot(x - R, y - R) > R - 4) continue;
+        c.fillStyle = h === next ? '#39e27a' : 'rgba(255,255,255,0.35)';
+        c.beginPath();
+        c.arc(x, y, h === next ? 5 : 3, 0, Math.PI * 2);
+        c.fill();
+      }
+      if (next) {
+        const [x, y] = toScreen(next.center.x, next.center.z);
+        const a = Math.atan2(y - R, x - R);
+        c.strokeStyle = '#39e27a';
+        c.beginPath();
+        c.moveTo(R + Math.cos(a) * 10, R + Math.sin(a) * 10);
+        c.lineTo(R + Math.cos(a) * (R - 8), R + Math.sin(a) * (R - 8));
+        c.stroke();
+      }
+    } else if (!hasSensor) {
       c.fillStyle = 'rgba(255,255,255,0.45)';
       c.font = '12px system-ui, sans-serif';
       c.textAlign = 'center';
@@ -404,14 +448,15 @@ export class Game {
       // Slow turntable around the robot, framed to the right of the menu
       const t = performance.now() / 1000;
       const a = t * 0.25;
-      const target = p.pos.clone().add(new THREE.Vector3(0, 0.1, 0));
+      const target = p.pos.clone().add(new THREE.Vector3(0, p.cam ? 0.02 : 0.1, 0));
       const narrow = innerWidth < 640;
-      cam.position.set(target.x + Math.sin(a) * 0.75, target.y + 0.35, target.z + Math.cos(a) * 0.75);
+      const gd = p.cam?.garage ?? 0.75;
+      cam.position.set(target.x + Math.sin(a) * gd, target.y + gd * 0.47, target.z + Math.cos(a) * gd);
       cam.lookAt(target);
       if (!narrow) {
         // shift the robot to the right so the menu doesn't cover it
         const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-        cam.position.addScaledVector(right, -0.28);
+        cam.position.addScaledVector(right, -0.28 * ((p.cam?.garage ?? 0.75) / 0.75));
       }
       return;
     }
@@ -430,10 +475,10 @@ export class Game {
       const close = this.camMode === 'close';
       // Phones held upright see less side-to-side, so pull the camera back
       const portrait = cam.aspect < 1 ? 1.6 : 1;
-      const back = (close ? 0.55 : 0.95) * portrait;
-      const up = (close ? 0.22 : 0.42) * (portrait > 1 ? 1.3 : 1) + p.aimPitch * 0.15;
+      const back = (close ? p.cam?.close ?? 0.55 : p.cam?.back ?? 0.95) * portrait;
+      const up = (close ? (p.cam ? p.cam.up * 0.6 : 0.22) : p.cam?.up ?? 0.42) * (portrait > 1 ? 1.3 : 1) + p.aimPitch * 0.15;
       want = p.pos.clone().addScaledVector(fwd, -back).add(new THREE.Vector3(0, up, 0));
-      look = p.pos.clone().addScaledVector(fwd, portrait > 1 ? 0.2 : 0.6).add(new THREE.Vector3(0, 0.12 + p.aimPitch * 0.4, 0));
+      look = p.pos.clone().addScaledVector(fwd, portrait > 1 ? 0.2 : 0.6).add(new THREE.Vector3(0, (p.cam ? 0.02 : 0.12) + p.aimPitch * 0.4, 0));
       // Keep the camera inside the arena walls; lift it when squeezed against one
       const lim = ARENA_HALF - 0.05;
       const over = Math.max(0, Math.abs(want.x) - lim, Math.abs(want.z) - lim);
@@ -496,11 +541,28 @@ export class Game {
       // Smoke from badly damaged robots
       for (const r of this.robots) if (r.hp < 35 && Math.random() < (r.alive ? 0.15 : 0.4)) this.effects.smoke(r.center(new THREE.Vector3()));
 
+      if (this.course && !this.over) {
+        const ev = this.course.update(dt, this.player);
+        if (ev === 'hoop') {
+          this.audio.play('whoosh');
+          this.banner('', `Hoop ${this.course.next}/${this.course.hoops.length}`, 0.8, true);
+        } else if (ev === 'done') {
+          const t = this.course.status().fmt(this.course.time);
+          if (this.settings.mode === 'battle') {
+            this.over = true;
+            setTimeout(() => this.endBanner(true, `Course cleared under fire in ${t}`), 600);
+          } else {
+            this.banner('COURSE CLEAR', `${t}${this.course.best === this.course.time ? ' · new best!' : ''}`, 3.5);
+            setTimeout(() => this.course?.reset(), 3500);
+          }
+        }
+      }
       if (this.settings.mode === 'battle' && !this.over) {
         const bot = this.bots[0].robot;
-        if (!this.player.alive || !bot.alive) {
+        const flat = this.player.type === 'drone' && this.player.battery.soc <= 0.01;
+        if (!this.player.alive || !bot.alive || flat) {
           this.over = true;
-          setTimeout(() => this.endBanner(this.player.alive), 900);
+          setTimeout(() => this.endBanner(this.player.alive && !flat, flat ? 'Battery flat before the course was done' : undefined), 900);
         }
       }
       this.#updateHud(dt);

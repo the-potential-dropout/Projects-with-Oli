@@ -1,6 +1,6 @@
 # Robot Sim: hexapod digital twin
 
-A browser simulator for the hexapod robot we're building for real. Drive it like a video game, swap its attachments, and battle a bot-controlled hexapod. It runs on phones, tablets and computers in Safari, Chrome, Samsung Internet, Edge and Firefox.
+A browser simulator for the hexapod robot and the Duct92 indoor drone we're building for real. Drive it like a video game, swap its attachments, and battle a bot-controlled hexapod. It runs on phones, tablets and computers in Safari, Chrome, Samsung Internet, Edge and Firefox.
 
 ## What's in it
 
@@ -11,6 +11,12 @@ A browser simulator for the hexapod robot we're building for real. Drive it like
   - **Terrain mode:** foot switches sense the ground and the legs feel for it.
   - **Stability:** a margin check that switches to ripple when it gets low, and a tip-over fault.
   - **Battery:** a monitor for the 3S pack.
+- **Duct92 drone digital twin.** The 49 g indoor quad from [../drone](../drone), flown like the real one. The ducts and guard are the printed parts' STL files, and the mass, thrust, rates and battery come from its design budget and Betaflight settings ([src/robots/drone.config.js](src/robots/drone.config.js)):
+  - **Flight modes, as in Betaflight:** ANGLE (self-levelling, 40° limit), HORIZON (60°) and ACRO (70–400°/s rates, raw throttle). ANGLE and HORIZON add a game-only altitude assist, so a centred stick holds height.
+  - **Arming and turtle mode:** you arm with a switch. A hard crash flips it upside down, and you need turtle mode to flip it back over.
+  - **Battery:** a 1S LiHV battery model gives about 3 minutes of hover, the same as the real budget. You get a low-voltage warning at 3.3 V.
+  - **Prop guards:** bumps bounce off. Hits above 2.6 m/s flip it, and above 5 m/s break it.
+  - **Hoop course:** 8 hoops in the arena, timed, with your best time saved. In **Course vs hexapod bot**, a bot hexapod tries to shoot you down while you clear the hoops.
 - **Rough ground.** Bumps, rocks, a stepped pad and a 12° hill. The body rests wherever its feet put it, so without terrain mode it rocks just like the real one.
 - **Radio switches and an RC layout.** Mode (manual / pose / auto), gait, terrain mode and body height, as on the robot's RadioMaster. A telemetry panel shows what the radio's screen would.
 - **Autonomy.** The bot runs the robot's behaviour tree from [docs/AUTONOMY.md](docs/AUTONOMY.md): find, approach, strafe-circle, aim, fire, retreat. It switches itself to terrain mode when its look-ahead sensor sees rough ground. Put your own robot in **AUTO** and it runs the same tree; touch a stick to take over.
@@ -76,6 +82,17 @@ npm run build:core
 | Body height | `[` `]` | D-pad ↕ | |
 
 In **pose** mode the walk keys tilt and twist the body instead of walking.
+
+### Duct92 drone
+
+| | Keyboard + mouse | Gamepad (Game) | RC radio layout (Mode 2) |
+| --- | --- | --- | --- |
+| Tilt forward / back, left / right | `W` `S` / `A` `D` | Left stick | Right stick |
+| Yaw | `Q` `E`, mouse | Right stick ↔ | Left stick ↔ |
+| Climb / descend (throttle) | `R` `F` or `↑` `↓`, mouse | Right stick ↕ | Left stick ↕ |
+| Arm / disarm (SA) | `V` | Back | ARM button (touch) |
+| Flight mode ANGLE → HORIZON → ACRO | `M`, or `1` `2` `3` | Y | MODE button |
+| Turtle (flip over after a crash) | `B` | R3 or D-pad ←→ | TURTLE button |
 
 With **Controls: RC radio** in the garage, gamepad and touch sticks work like the robot's radio in Mode 2:
 - **Right stick:** walk and strafe.
